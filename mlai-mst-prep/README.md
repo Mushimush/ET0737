@@ -1,8 +1,8 @@
 # MLAI Mid-Semester Test — Practice Questions
 
-A collection of 30 Python / ML practice questions covering every concept tested in the actual MST. The questions are **deliberately different** from the real ones — same concepts, new angles — so you learn the *why* instead of memorising answers.
+A collection of 30 Python / ML practice questions with fully worked explanations, covering the mid-semester topics — Python fundamentals, control flow, collections, functions, error handling, AI/ML basics, NumPy and Pandas. Every answer walks through the *why*: the trace, the key rule, and the trap to avoid — so the understanding carries to any question on the topic, not just this one.
 
-Structure: **Q1–Q20** are concept-different-angle questions, **Q21–Q25** are direct MST mirrors, and **B1–B5** are bonus questions on less-common topics.
+Structure: **Q1–Q20** are concept questions, **Q21–Q25** are core-pattern drills, and **B1–B5** are bonus questions on less-common topics.
 
 Click any **Answer** block to reveal the explanation, the trace, and the key rule.
 
@@ -109,47 +109,51 @@ url = "https://example.com#section"  # the # is part of the string
 ###### 2. A developer runs this script. What happens?
 
 ```python
-df = pd.read_csv("students.csv")
-import pandas as pd
-print(df.head())
+import numpy as np
+scores = numpy.array([70, 85, 90])
+print(scores.mean())
 ```
 
-- A: It runs successfully — Python finds the `import` automatically
-- B: `NameError: name 'pd' is not defined`
-- C: `ImportError: pandas must be imported at the top of the file`
-- D: It prints a warning but still works
+- A: It prints `81.66666666666667`
+- B: `NameError: name 'numpy' is not defined`
+- C: `ImportError: numpy must be imported without an alias`
+- D: `AttributeError: module 'np' has no attribute 'array'`
 
 <details><summary><b>Answer</b></summary>
 <p>
 
 #### Answer: B
 
-Python executes code **top to bottom, one line at a time.** When line 1 runs, the `import pandas as pd` statement on line 2 has not been executed yet — so the name `pd` does not exist in the namespace.
+`import numpy as np` loads the library but binds it **only** to the name `np`. The name `numpy` is never created, so line 2 fails.
 
 **Trace:**
 
-| Step | Line | State of `pd` | Outcome |
-|------|------|---------------|---------|
-| 1 | `df = pd.read_csv(...)` | undefined | ❌ `NameError: name 'pd' is not defined` |
-| 2 | `import pandas as pd` | (never reached) | — |
-| 3 | `print(df.head())` | (never reached) | — |
+| Step | Line | Names that exist | Outcome |
+|------|------|------------------|---------|
+| 1 | `import numpy as np` | `np` | ✅ library loaded, bound to `np` |
+| 2 | `scores = numpy.array(...)` | `np` only | ❌ `NameError: name 'numpy' is not defined` |
+| 3 | `print(scores.mean())` | — | (never reached) |
 
 **Key Rule:**
 
-> Imports must execute **before** any code that uses them.
+> `import x as y` creates the name `y` — **not** `x`. After an alias, use the alias everywhere.
 
-Python does NOT "hoist" imports the way some languages hoist function declarations. The `import` is a real statement that runs in order.
+| Import statement | Name you must use |
+|------------------|-------------------|
+| `import numpy` | `numpy.array(...)` |
+| `import numpy as np` | `np.array(...)` |
+| `from numpy import array` | `array(...)` |
+
+**The same rule covers order:** an `import` is an ordinary statement that runs top to bottom. Any line that uses `np` *before* the `import` line has run will also raise `NameError` — Python does not "hoist" imports.
 
 **Correct version:**
 ```python
-import pandas as pd                      # ← run FIRST
-df = pd.read_csv("students.csv")
-print(df.head())
+import numpy as np
+scores = np.array([70, 85, 90])
+print(scores.mean())   # 81.66666666666667
 ```
 
-**Why this matters:** In a notebook, you may have run the import cell earlier and forgotten — the import lives in memory across cells. But in a single `.py` file, order is everything.
-
-**Related pitfall:** Even with the import in the right place, `pd.read_csv("students.csv")` will still fail with `FileNotFoundError` if the file isn't in the working directory.
+**Why this matters:** In a notebook, an earlier cell may have run `import numpy` *without* an alias, so `numpy.array` happens to work there — then the same code breaks in a fresh `.py` file. Read the `NameError` message: it names exactly which name is missing.
 
 </p>
 </details>
@@ -270,16 +274,16 @@ Output: `0 0`, `1 0`, `2 0`
 ###### 5. What is the output?
 
 ```python
-data = [10, 20, 30, 40, 50]
-print(data[-1])
-print(data[-3:])
-print(data[:-2])
+temps = [28, 31, 29, 33, 30, 27]
+print(temps[-2])
+print(temps[1:-1])
+print(temps[len(temps) - 1])
 ```
 
-- A: `50` / `[30, 40, 50]` / `[10, 20, 30]`
-- B: `50` / `[40, 50]` / `[10, 20]`
-- C: `10` / `[10, 20, 30]` / `[30, 40, 50]`
-- D: Error — negative indexes are not allowed
+- A: `30` / `[31, 29, 33, 30]` / `27`
+- B: `33` / `[31, 29, 33, 30, 27]` / `IndexError`
+- C: `27` / `[28, 31, 29, 33]` / `27`
+- D: `30` / `[31, 29, 33]` / `IndexError`
 
 <details><summary><b>Answer</b></summary>
 <p>
@@ -290,32 +294,32 @@ Python supports **negative indexing**, where `-1` is the last element, `-2` the 
 
 **Visualising the list:**
 
-| Element | `10` | `20` | `30` | `40` | `50` |
-|---------|------|------|------|------|------|
-| Positive index | 0 | 1 | 2 | 3 | 4 |
-| Negative index | -5 | -4 | -3 | -2 | -1 |
+| Element | `28` | `31` | `29` | `33` | `30` | `27` |
+|---------|------|------|------|------|------|------|
+| Positive index | 0 | 1 | 2 | 3 | 4 | 5 |
+| Negative index | -6 | -5 | -4 | -3 | -2 | -1 |
 
 **Trace each line:**
 
 | Expression | Meaning | Result |
 |------------|---------|--------|
-| `data[-1]` | last element | `50` |
-| `data[-3:]` | from index `-3` to end (the last 3 items) | `[30, 40, 50]` |
-| `data[:-2]` | from start, stop **before** index `-2` (drop last 2) | `[10, 20, 30]` |
+| `temps[-2]` | second-to-last element | `30` |
+| `temps[1:-1]` | from index `1`, stop **before** index `-1` (drop first and last) | `[31, 29, 33, 30]` |
+| `temps[len(temps) - 1]` | `len` is 6, so this is `temps[5]` — the last element | `27` |
 
 **Key Rule:**
 
-Slicing syntax: `data[start : stop]` — `start` is **included**, `stop` is **excluded**.
+Slicing syntax: `temps[start : stop]` — `start` is **included**, `stop` is **excluded**.
 
-| Slice | Meaning |
-|-------|---------|
-| `data[-1]` | Single last item |
-| `data[len(data) - 1]` | Same as `data[-1]` (the equivalent positive index) |
-| `data[len(data)]` | ❌ **IndexError** — there is no element at `len(data)` |
-| `data[-n:]` | Last n items |
-| `data[:-n]` | Everything except the last n items |
+| Expression | Meaning |
+|------------|---------|
+| `temps[-1]` | Single last item |
+| `temps[len(temps) - 1]` | Same as `temps[-1]` (the equivalent positive index) |
+| `temps[len(temps)]` | ❌ **IndexError** — valid indexes stop at `len - 1` |
+| `temps[-n:]` | Last n items |
+| `temps[:-n]` | Everything except the last n items |
 
-**Why this matters:** Negative indexing makes "get the last item" a one-character expression (`data[-1]`) instead of `data[len(data) - 1]`. But beware: `data[len(data)]` is always out of range — many beginners try this and get an `IndexError`.
+**Why this matters:** Off-by-one errors are the most common indexing bug. A list of length 6 has indexes `0`–`5` (or `-6`–`-1`); `len(temps)` itself is always one past the end.
 
 </p>
 </details>
@@ -344,7 +348,7 @@ print(b)
 
 `a.copy()` creates a **new independent list** that contains the same elements. Mutating `b` does NOT affect `a`.
 
-**Compare to the MST question (`b = a`):**
+**Compare to plain assignment (`b = a`):**
 
 | Code | Memory model | After `b.append(4)`, `a` is... |
 |------|--------------|--------------------------------|
@@ -602,7 +606,7 @@ else:
 
 > `elif` chains short-circuit at the **first true** condition. Order matters — put the **strictest** condition first.
 
-**Why this matters:** This was a real MST question pattern. The conditions look "correct" individually, but the *order* makes the logic wrong. Always trace your `if/elif` chains top-to-bottom.
+**Why this matters:** The conditions look "correct" individually, but the *order* makes the logic wrong. Always trace your `if/elif` chains top-to-bottom.
 
 </p>
 </details>
@@ -612,58 +616,52 @@ else:
 ###### 11. What is the output?
 
 ```python
-x = 5
-if x > 0:
-    print("positive")
-if x > 3:
-    print("big")
-if x > 10:
-    print("huge")
+stock = 8
+if stock < 20:
+    print("reorder")
+if stock < 15:
+    print("low")
+elif stock < 10:
+    print("critical")
+if stock == 0:
+    print("empty")
 ```
 
-- A: `positive`
-- B: `positive` and `big`
-- C: `positive`, `big`, and `huge`
-- D: `big`
+- A: `reorder`
+- B: `reorder` and `low`
+- C: `reorder`, `low`, and `critical`
+- D: `low` and `critical`
 
 <details><summary><b>Answer</b></summary>
 <p>
 
 #### Answer: B
 
-These are **three independent `if` statements**, not an `if / elif` chain. Each one is checked separately, so **multiple can run**.
+The code has **three independent decisions**: a lone `if`, an `if / elif` pair, and another lone `if`. Each decision is checked separately — but *inside* the `if / elif` pair, only one branch can run.
 
 **Trace:**
 
-| Statement | Check | Result |
-|-----------|-------|--------|
-| `if x > 0` | 5 > 0 ✅ | prints `positive` |
-| `if x > 3` | 5 > 3 ✅ | prints `big` |
-| `if x > 10` | 5 > 10 ❌ | skipped |
+| Decision | Check | Result |
+|----------|-------|--------|
+| `if stock < 20` | 8 < 20 ✅ | prints `reorder` |
+| `if stock < 15` | 8 < 15 ✅ | prints `low` |
+| `elif stock < 10` | (8 < 10 is true, but…) | ⏭ skipped — its `if` already matched |
+| `if stock == 0` | 8 == 0 ❌ | skipped |
+
+**The trap (option C):** `stock < 10` is true, so it is tempting to print `critical` too. But an `elif` is only checked when every branch above it **in the same chain** was false.
 
 **Independent `if`s vs `if/elif`:**
 
 | Pattern | Behaviour |
 |---------|-----------|
-| 3 separate `if`s | Each runs independently — 0, 1, 2, or 3 prints possible |
-| `if / elif / elif` | Only ONE branch runs total — short-circuits at first match |
-
-**Same `x = 5`, same conditions, written as `if/elif`:**
-```python
-if x > 0:
-    print("positive")
-elif x > 3:
-    print("big")        # never runs — first branch already matched
-elif x > 10:
-    print("huge")
-```
-Output: just `positive`.
+| Separate `if`s | Each runs independently — any number can print |
+| `if / elif / elif` | Only ONE branch runs total — stops at the first match |
 
 **Key Rule:**
 
-> Look for `elif` to know whether the branches are exclusive. No `elif` = independent checks.
+> A new `if` starts a new decision. An `elif` belongs to the `if` directly above it and only runs when that chain has not matched yet.
 
-**Why this matters:** Beginners sometimes write three `if`s when they meant one `if/elif/elif`, causing duplicate prints. Or vice versa — they want all matching to print but use `elif` and only get one.
+**Why this matters:** If `critical` should win over `low`, the stricter test must come first: `if stock < 10: ... elif stock < 15: ...`. Order inside a chain decides which message appears.
 
 </p>
 </details>
@@ -740,47 +738,49 @@ Twice. `check(5)` returns `True`, so `and` *does* evaluate the right side `check
 ###### 13. What is the output?
 
 ```python
-def calculate():
-    return 5 + 3
+def is_ready():
+    return False
 
-result = calculate
-print(result)
+if is_ready:
+    print("Go")
+else:
+    print("Wait")
 ```
 
-- A: `8`
-- B: `<function calculate at 0x...>` (something like this)
-- C: `Error — function not called`
-- D: `5 + 3`
+- A: `Wait`
+- B: `Go`
+- C: `TypeError: function used as a condition`
+- D: Nothing is printed
 
 <details><summary><b>Answer</b></summary>
 <p>
 
 #### Answer: B
 
-`calculate` (without `()`) is a **reference to the function itself**, not the value it returns. Assigning `result = calculate` makes `result` another name for the same function — it does NOT run the function.
+`is_ready` (without `()`) is a **reference to the function object** — the function is never called. Any function object is **truthy**, so the `if` branch runs and prints `Go`, even though the function would have returned `False`.
 
-**To actually run the function**, you must add the parentheses:
+**Compare:**
 
-| Code | What it does | `result` is... |
-|------|--------------|----------------|
-| `result = calculate` | Bind `result` to the function object | the function itself |
-| `result = calculate()` | **Call** the function, store the return value | `8` |
+| Condition | What is tested | Truthy? | Output |
+|-----------|----------------|---------|--------|
+| `if is_ready:` | the function object itself | ✅ always | `Go` |
+| `if is_ready():` | the **return value** `False` | ❌ | `Wait` |
 
 **Printing each:**
 ```python
-print(calculate)    # <function calculate at 0x10a1b2c30>
-print(calculate())  # 8
+print(is_ready)    # <function is_ready at 0x10a1b2c30>
+print(is_ready())  # False
 ```
 
 **Key Rule:**
 
 > A function name without `()` is a **reference** (you can pass it around, assign it, store it in a list). A function name with `()` is a **call** (it executes and gives you the return value).
 
-**Why this matters:** This is the bug from the actual MST question (`greet` vs `greet()`). It's also the foundation for:
+**Why this matters:** Forgetting `()` raises no error — the program just silently does the wrong thing: a bare `my_func` on its own line does nothing, and `if my_func:` is always true. The reference form is still useful on purpose:
 
 ```python
 # Pass a function as an argument (callback)
-sorted_list = sorted([3, 1, 2], key=abs)   # `abs`, not `abs()`
+sorted_list = sorted([3, -1, 2], key=abs)   # `abs`, not `abs()`
 
 # Store functions in a list
 operations = [sum, max, min]
@@ -790,10 +790,10 @@ for op in operations:
 
 **A function that doesn't return anything returns `None`:**
 ```python
-def greet(name):
-    print(f"Hello, {name}")   # prints but doesn't return
+def log(msg):
+    print(msg)        # prints but doesn't return
 
-x = greet("Alice")
+x = log("saved")
 print(x)   # → None
 ```
 
@@ -864,18 +864,20 @@ except ____:
 ###### 15. What is wrong with this code? (Select ALL that apply)
 
 ```python
+prices = {"apple": 1.2, "pear": 0.9}
 try:
-    result = 10 / int(input("Enter: "))
-    print(result)
+    item = input("Item: ")
+    qty = int(input("Qty: "))
+    print(prices[item] * qty)
 except Exception:
-    print("Generic error")
-except ZeroDivisionError:
-    print("Cannot divide by zero")
+    print("Something went wrong")
+except KeyError:
+    print("Unknown item")
 except ValueError:
-    print("Invalid number")
+    print("Qty must be a whole number")
 ```
 
-- A: `Exception` is too broad and matches everything — `ZeroDivisionError` and `ValueError` will never run
+- A: `Exception` is too broad and matches everything — the `KeyError` and `ValueError` blocks will never run
 - B: The order should be reversed — specific exceptions first, then `Exception` last
 - C: It will work correctly as written
 - D: Python will automatically reorder the `except` blocks so the most specific one runs first
@@ -891,29 +893,30 @@ except ValueError:
 
 | User enters | Exception raised | Caught by | Output |
 |-------------|------------------|-----------|--------|
-| `0` | `ZeroDivisionError` | First `except Exception` | `Generic error` |
-| `abc` | `ValueError` | First `except Exception` | `Generic error` |
-| `5` | (no exception) | — | `2.0` |
+| `mango`, `2` | `KeyError` | First `except Exception` | `Something went wrong` |
+| `pear`, `two` | `ValueError` | First `except Exception` | `Something went wrong` |
+| `pear`, `2` | (no exception) | — | `1.8` |
 
-The `ZeroDivisionError` and `ValueError` blocks are **dead code** — they never run.
+The `KeyError` and `ValueError` blocks are **dead code** — they never run.
 
 **The fix — specific first, general last:**
 
 ```python
 try:
-    result = 10 / int(input("Enter: "))
-    print(result)
-except ZeroDivisionError:           # specific
-    print("Cannot divide by zero")
+    item = input("Item: ")
+    qty = int(input("Qty: "))
+    print(prices[item] * qty)
+except KeyError:                    # specific
+    print("Unknown item")
 except ValueError:                  # specific
-    print("Invalid number")
+    print("Qty must be a whole number")
 except Exception:                   # catch-all, last
-    print("Generic error")
+    print("Something went wrong")
 ```
 
 **Key Rule:**
 
-> `except` blocks are matched in order, like a `switch / case`. List the **most specific** exception classes first, the **most general** (`Exception`) last.
+> `except` blocks are matched in order. List the **most specific** exception classes first, the **most general** (`Exception`) last.
 
 **Class hierarchy intuition:**
 ```
@@ -930,26 +933,26 @@ Exception
 ```
 Any specific exception is *also* an `Exception` — so a broad `except Exception` will catch it.
 
-**Why this matters:** Linters (`pyflakes`, `pylint`, `ruff`) flag this pattern as unreachable code — CPython itself does **not** warn. Option D is the trap: Python executes `except` blocks in the order you write them and never reorders them. If you want specific handling, you have to write the blocks in the right order yourself.
+**Why this matters:** Linters (`pyflakes`, `pylint`, `ruff`) flag this pattern as unreachable code — CPython itself does **not** warn. Option D is the trap: Python executes `except` blocks in the order you write them and never reorders them. Specific handlers also give the user a **useful** message ("Unknown item") instead of a vague one.
 
 </p>
 </details>
 
 ---
 
-###### 16. Which statement correctly describes the relationship between AI, ML, and DL?
+###### 16. A clinic's triage tool was written entirely by doctors as fixed rules, e.g. `IF temperature > 38 AND heart_rate > 100 THEN flag as urgent`. It never learns from patient data. How is it best classified?
 
-- A: AI is a subset of ML, which is a subset of DL
-- B: DL is a subset of ML, which is a subset of AI
-- C: AI, ML, and DL are three independent fields with no overlap
-- D: ML and DL are both subsets of AI, but DL is not a subset of ML
+- A: AI, but not Machine Learning
+- B: Machine Learning, but not Deep Learning
+- C: Deep Learning
+- D: Not AI at all — only systems that learn count as AI
 
 <details><summary><b>Answer</b></summary>
 <p>
 
-#### Answer: B
+#### Answer: A
 
-The standard hierarchy is **DL ⊂ ML ⊂ AI** — Deep Learning is a specialised subset of Machine Learning, which is itself a subset of the broader field of Artificial Intelligence.
+The hierarchy is **DL ⊂ ML ⊂ AI**. A hand-written rule system shows intelligent behaviour (so it is **AI**), but nothing is learned from data (so it is **not ML**) — and therefore it cannot be DL either.
 
 **Visual model (nested circles):**
 
@@ -977,15 +980,24 @@ The standard hierarchy is **DL ⊂ ML ⊂ AI** — Deep Learning is a specialise
 └─────────────────────────────────────────┘
 ```
 
+**Why each option:**
+
+| Option | Verdict | Reason |
+|--------|---------|--------|
+| **A** ✅ | Correct | Rule-based expert systems sit in the outer AI ring only |
+| B ❌ | Wrong | ML requires learning patterns from data — these rules were typed in by people |
+| C ❌ | Wrong | DL is a subset of ML (neural networks), so a non-learning system can't be DL |
+| D ❌ | Wrong | AI is broader than ML — rule-based systems were the original AI |
+
 **Quick distinctions:**
 
 | Term | What it is | Example |
 |------|------------|---------|
-| **AI** | Any system that mimics intelligent behaviour | A chess engine, a chatbot, a spam filter |
+| **AI** | Any system that mimics intelligent behaviour | A rule-based triage tool, a chess engine |
 | **ML** | Subset of AI — learns patterns from data | Predicting house prices from past sales |
-| **DL** | Subset of ML — uses multi-layer neural networks | Image classification, ChatGPT, AlphaGo |
+| **DL** | Subset of ML — uses multi-layer neural networks | Image classification, LLM chatbots |
 
-**Why this matters:** Not all AI is ML (rule-based expert systems are AI but not ML). Not all ML is DL (a decision tree is ML but not DL). Knowing the hierarchy helps you describe a solution accurately — "we used ML to predict churn" is more honest than "we used AI" if no neural networks are involved.
+**Why this matters:** Not all AI is ML, and not all ML is DL (a decision tree is ML but not DL). If the clinic later trained a model on past patient records to *learn* the thresholds, the tool would move into the ML ring.
 
 </p>
 </details>
@@ -1187,7 +1199,7 @@ When you assign a **list** as a new column, Pandas requires the list length to *
 > `df['col'] = a_scalar` → broadcast to every row.
 > `df['col'] = a_series` → align by index, fill gaps with `NaN`.
 
-**Why this matters:** This was a real MST question pattern. The wrong-answer options in the actual test (`df.add(...)`, `df.insert_column(...)`, `df.append(...)`) are all made-up method names. The **only** correct way to add a column from a list is `df['ColName'] = [...]` — and the length must match.
+**Why this matters:** Watch out for plausible-sounding but non-existent methods such as `df.add_column(...)` or `df.new_col(...)`. The standard way to add a column from a list is `df['ColName'] = [...]` — and the length must match.
 
 </p>
 </details>
@@ -1305,35 +1317,43 @@ df2 = pd.DataFrame({'Name': ['Charlie', 'Diana'], 'Age': [30, 35]})
 
 ---
 
-###### 23. Which of the following is a **tuple** that contains **duplicate** values?
+###### 23. What is the output?
 
-- A: `[1, 1, 2]`
-- B: `{1, 1, 2}`
-- C: `(1, 1, 2)`
-- D: `"1, 1, 2"`
+```python
+a = (5)
+b = (5,)
+c = tuple([5, 5])
+print(type(a).__name__, type(b).__name__, len(c))
+```
+
+- A: `tuple tuple 1`
+- B: `int tuple 2`
+- C: `int tuple 1`
+- D: `tuple tuple 2`
 
 <details><summary><b>Answer</b></summary>
 <p>
 
-#### Answer: C
+#### Answer: B
 
-The brackets / braces determine the type. Only `(...)` creates a tuple.
+**Trace:**
 
-**Analysis:**
+| Variable | Code | Type | Why |
+|----------|------|------|-----|
+| `a` | `(5)` | `int` | Parentheses alone are just grouping, like `(2 + 3)` |
+| `b` | `(5,)` | `tuple` | The **trailing comma** is what makes a tuple |
+| `c` | `tuple([5, 5])` | `tuple` of length **2** | Tuples keep duplicates — nothing is removed |
 
-| Option | Syntax | Type | Contains duplicates? |
-|--------|--------|------|----------------------|
-| A | `[1, 1, 2]` | `list` | ✅ Yes (`[1, 1, 2]`, length 3) |
-| B | `{1, 1, 2}` | `set` | ❌ No — set deduplicates to `{1, 2}`, length 2 |
-| **C** | `(1, 1, 2)` | **`tuple`** | ✅ Yes (`(1, 1, 2)`, length 3) |
-| D | `"1, 1, 2"` | `str` | (it's a string of characters, not a collection of numbers) |
+**The two traps:**
+- `(5)` looks like a tuple but is just the number `5` → rules out A and D.
+- Tuples, like lists, **allow duplicates**; only sets deduplicate → rules out C.
 
 **Key Rule — Bracket Cheat Sheet:**
 
 | Brackets | Type | Mutable? | Duplicates? |
 |----------|------|----------|-------------|
 | `[...]` | list | ✅ Yes | ✅ Yes |
-| `(...)` | tuple | ❌ No | ✅ Yes |
+| `(...)` with a comma | tuple | ❌ No | ✅ Yes |
 | `{...}` (with `key: value`) | dict | ✅ Yes | ❌ Keys must be unique |
 | `{...}` (just values) | set | ✅ Yes | ❌ Auto-deduplicated |
 | `"..."` | str | ❌ No | ✅ (characters) |
@@ -1346,48 +1366,43 @@ The brackets / braces determine the type. Only `(...)` creates a tuple.
 | Use as dict key | ❌ | ✅ |
 | Methods like `.append()` | ✅ | ❌ |
 
-**Single-element tuple gotcha:**
-```python
-not_a_tuple = (5)      # → int 5 (parentheses are just grouping)
-yes_a_tuple = (5,)     # → tuple (5,) — the trailing comma matters
-```
+In fact the comma does the work even without brackets: `t = 1, 2` is also a tuple.
 
 </p>
 </details>
 
 ---
 
-###### 24. A developer copies the same 15-line validation routine into 8 different places in their codebase instead of using a function. A bug is later found in the validation logic. Which are disadvantages of this approach? (Select ALL that apply)
+###### 24. A shop's program computes the price with 9% GST in six different places, each written as `total = price * 1.09`. The GST rate is about to change. Which change makes the next rate update a **one-line** edit?
 
-- A: The bug must be fixed in all 8 locations
-- B: It is easy to miss a copy, leading to inconsistent behaviour across the program
-- C: It makes the code harder to read and longer than necessary
-- D: Python automatically synchronises duplicate code, so the bug spreads to all copies safely
+- A: Define `def with_gst(price, rate=0.09): return price * (1 + rate)` and replace all six copies with calls to it
+- B: Add a comment `# GST is 9%` above each of the six copies
+- C: Paste a seventh copy with the new rate and keep the old ones for reference
+- D: Wrap each of the six copies in `try / except` so a wrong rate cannot crash the program
 
 <details><summary><b>Answer</b></summary>
 <p>
 
-#### Answer: A, B, C
+#### Answer: A
 
-This is the **DRY principle** (Don't Repeat Yourself). Duplicate code is one of the most common sources of bugs and maintenance pain.
+This is the **DRY principle** (Don't Repeat Yourself). With the rate in one function, the next change is a single edit to `rate=0.09`.
 
 **Why each option:**
 
 | Option | Status | Reason |
 |--------|--------|--------|
-| **A** ✅ | Correct | A bug fix at one location is useless if the same bug lives in 7 others — every copy must be updated |
-| **B** ✅ | Correct | Humans miss things. One forgotten copy = a place where the old buggy behaviour still runs |
-| **C** ✅ | Correct | 15 × 8 = 120 lines of repeated logic vs 15 lines of function + 8 one-line calls = much harder to read |
-| **D** ❌ | Wrong | Python does NOT "sync" copies. Each copy is independent. There's no magic — duplicated code stays duplicated until a human fixes it |
+| **A** ✅ | Correct | One definition, six calls — change the rate in one place and every caller picks it up |
+| B ❌ | Wrong | Comments don't change behaviour; you still have to edit six lines (and now six comments too) |
+| C ❌ | Wrong | Adds a seventh copy — more duplication, and the old copies still use the old rate |
+| D ❌ | Wrong | A wrong rate is not an exception; `try / except` never sees it, and the duplication remains |
 
 **Key Rule — Why use functions:**
 
-| Without function (8 copies) | With function (1 copy) |
+| Without function (6 copies) | With function (1 copy) |
 |-----------------------------|------------------------|
-| Bug fix: edit 8 places, hope you find them all | Bug fix: edit 1 place |
-| Improvement: rewrite 8 times | Improvement: rewrite once |
-| Reading: scroll past 120 lines of repetition | Reading: 1 named function call shows intent |
-| Testing: have to test all 8 sites | Testing: test the function once |
+| Rate change: edit 6 places, hope you find them all | Rate change: edit 1 place |
+| A missed copy silently charges the old rate | Every caller is always consistent |
+| Testing: check all 6 sites | Testing: test the function once |
 
 **The DRY principle in one sentence:**
 
@@ -1395,25 +1410,17 @@ This is the **DRY principle** (Don't Repeat Yourself). Duplicate code is one of 
 
 **Refactor example:**
 ```python
-# DRY violation — same 3 lines repeated
-if user_age is None or user_age < 0 or user_age > 150:
-    print("Invalid age")
-    return
-# ... later in another file ...
-if user_age is None or user_age < 0 or user_age > 150:
-    print("Invalid age")
-    return
+# Before — the rate is buried in six places
+total = price * 1.09
 
-# Refactored
-def is_valid_age(age):
-    return age is not None and 0 <= age <= 150
+# After — the rate lives in one place
+def with_gst(price, rate=0.09):
+    return price * (1 + rate)
 
-if not is_valid_age(user_age):
-    print("Invalid age")
-    return
+total = with_gst(price)
 ```
 
-**Why this matters:** Most legacy-code bugs trace back to inconsistency between copies of "the same" logic. Every time you copy-paste code, you're creating a future maintenance problem.
+**Why this matters:** "Magic numbers" copied around a program are a classic maintenance trap: the day the number changes, one forgotten copy produces wrong results with no error message.
 
 </p>
 </details>
@@ -1489,9 +1496,9 @@ finally:
 
 ---
 
-## Bonus Section — Additional MST Topics
+## Bonus Section — Additional Topics
 
-These cover concepts that appear in the MST's *metadata list* but didn't show up as worked examples — type casting, string comparison, NumPy 2D arrays, Python classes, and Matplotlib. Worth knowing just in case.
+These cover less-common topics from the same weeks — type casting, string comparison, NumPy 2D arrays, Python classes, and Matplotlib. Worth knowing just in case.
 
 ---
 
@@ -1737,7 +1744,7 @@ This is why every instance method has `self` as the first parameter — Python f
 | `s.display()` | Calls the method on that instance |
 | `s.display` | Method reference — does nothing on its own |
 
-**Why this matters:** Forgetting `()` on a method call is silent — no error, no output, your program just doesn't do what you expected. The bug from the MST (`greet` instead of `greet()`) applies equally to methods.
+**Why this matters:** Forgetting `()` on a method call is silent — no error, no output, your program just doesn't do what you expected. The same function-reference-vs-call rule from Q13 applies equally to methods.
 
 </p>
 </details>
