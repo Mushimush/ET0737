@@ -1251,15 +1251,15 @@ Final: `total = 9`.
 
 **Visual difference:**
 ```python
-for i in range(5):
-    if i == 2:
-        continue        # skips just i=2 → prints 0,1,3,4
-    print(i)
+for n in [3, 6, 9, 12]:
+    if n == 9:
+        continue        # skips just 9 → prints 3, 6, 12
+    print(n)
 
-for i in range(5):
-    if i == 2:
-        break           # exits at i=2 → prints 0,1
-    print(i)
+for n in [3, 6, 9, 12]:
+    if n == 9:
+        break           # exits at 9 → prints 3, 6
+    print(n)
 ```
 
 **Why this matters:** A common bug is using `break` when you meant `continue` (or vice versa). `break` exits and never comes back; `continue` skips one iteration and resumes.
